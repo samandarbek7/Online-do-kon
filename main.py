@@ -1,5 +1,4 @@
-from fastapi import FastAPI
-
+from fastapi import FastAPI, HTTPException
 app = FastAPI(title="Online do'kon")
 
 
@@ -17,3 +16,11 @@ mahsulotlar = [
 @app.get("/mahsulotlar")
 def mahsulotlar_royxati():
     return mahsulotlar
+
+
+@app.get("/mahsulotlar/{mahsulot_id}")
+def mahsulot_olish(mahsulot_id: int):
+    for m in mahsulotlar:
+        if m["id"] == mahsulot_id:
+            return m
+    raise HTTPException(status_code=404, detail="Mahsulot topilmadi")
