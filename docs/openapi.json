@@ -1,0 +1,1354 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Online do'kon",
+    "description": "\n**Online do'kon** — mahsulotlar va buyurtmalarni boshqarish uchun REST API.\n\n* Mahsulotlar ro'yxatini hamma ko'ra oladi.\n* Buyurtma berish uchun ro'yxatdan o'tib, `/auth/kirish` orqali token olish kerak.\n* Mahsulot qo'shish, o'zgartirish va o'chirish faqat administratorga ruxsat etiladi.\n\nHimoyalangan endpointlarni sinash uchun sahifa tepasidagi **Authorize** tugmasiga tokenni kiriting.\n",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Tizim"
+        ],
+        "summary": "Salomatlik tekshiruvi (healthcheck)",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/metrics": {
+      "get": {
+        "tags": [
+          "Tizim"
+        ],
+        "summary": "Prometheus ko'rsatkichlari",
+        "operationId": "ko_rsatkichlar_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/royxatdan-otish": {
+      "post": {
+        "tags": [
+          "Autentifikatsiya"
+        ],
+        "summary": "Yangi mijoz sifatida ro'yxatdan o'tish",
+        "operationId": "royxatdan_otish_auth_royxatdan_otish_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoyxatdanOtish"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoydalanuvchiChiqish"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Bu login band",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/kirish": {
+      "post": {
+        "tags": [
+          "Autentifikatsiya"
+        ],
+        "summary": "Tizimga kirish va JWT token olish",
+        "operationId": "kirish_auth_kirish_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Kirish"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenJavob"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Login yoki parol noto'g'ri",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/men": {
+      "get": {
+        "tags": [
+          "Autentifikatsiya"
+        ],
+        "summary": "Joriy foydalanuvchi ma'lumotlari",
+        "operationId": "men_auth_men_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoydalanuvchiChiqish"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/mahsulotlar": {
+      "get": {
+        "tags": [
+          "Mahsulotlar"
+        ],
+        "summary": "Mahsulotlar ro'yxati",
+        "operationId": "royxat_mahsulotlar_get",
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Nechta yozuvni o'tkazib yuborish",
+              "default": 0,
+              "title": "Skip"
+            },
+            "description": "Nechta yozuvni o'tkazib yuborish"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "Eng ko'pi bilan nechta yozuv",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Eng ko'pi bilan nechta yozuv"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MahsulotChiqish"
+                  },
+                  "title": "Response Royxat Mahsulotlar Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mahsulotlar"
+        ],
+        "summary": "Yangi mahsulot qo'shish (admin)",
+        "operationId": "yaratish_mahsulotlar_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MahsulotYaratish"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MahsulotChiqish"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mahsulotlar/{mahsulot_id}": {
+      "get": {
+        "tags": [
+          "Mahsulotlar"
+        ],
+        "summary": "Mahsulotni id bo'yicha olish",
+        "operationId": "olish_mahsulotlar__mahsulot_id__get",
+        "parameters": [
+          {
+            "name": "mahsulot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Mahsulot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MahsulotChiqish"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Mahsulot topilmadi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Mahsulotlar"
+        ],
+        "summary": "Mahsulotni qisman yangilash (admin)",
+        "operationId": "yangilash_mahsulotlar__mahsulot_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mahsulot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Mahsulot Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MahsulotYangilash"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MahsulotChiqish"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Mahsulotlar"
+        ],
+        "summary": "Mahsulotni o'chirish (admin)",
+        "operationId": "ochirish_mahsulotlar__mahsulot_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mahsulot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Mahsulot Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Mahsulot buyurtmalarda ishlatilgan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/buyurtmalar": {
+      "post": {
+        "tags": [
+          "Buyurtmalar"
+        ],
+        "summary": "Yangi buyurtma berish",
+        "operationId": "yaratish_buyurtmalar_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BuyurtmaYaratish"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuyurtmaChiqish"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Avtorizatsiya talab qilinadi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Mahsulot topilmadi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Ombordagi qoldiq yetarli emas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Buyurtmalar"
+        ],
+        "summary": "Buyurtmalar ro'yxati",
+        "description": "Mijoz faqat o'z buyurtmalarini, administrator hammasini ko'radi.",
+        "operationId": "royxat_buyurtmalar_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Skip"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BuyurtmaChiqish"
+                  },
+                  "title": "Response Royxat Buyurtmalar Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Avtorizatsiya talab qilinadi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/buyurtmalar/{buyurtma_id}": {
+      "get": {
+        "tags": [
+          "Buyurtmalar"
+        ],
+        "summary": "Buyurtmani id bo'yicha olish",
+        "operationId": "olish_buyurtmalar__buyurtma_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "buyurtma_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Buyurtma Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuyurtmaChiqish"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Avtorizatsiya talab qilinadi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/buyurtmalar/{buyurtma_id}/tolash": {
+      "post": {
+        "tags": [
+          "Buyurtmalar"
+        ],
+        "summary": "Buyurtmani to'lash",
+        "operationId": "tolash_buyurtmalar__buyurtma_id__tolash_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "buyurtma_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Buyurtma Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuyurtmaChiqish"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Avtorizatsiya talab qilinadi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/buyurtmalar/{buyurtma_id}/bekor-qilish": {
+      "post": {
+        "tags": [
+          "Buyurtmalar"
+        ],
+        "summary": "Buyurtmani bekor qilish",
+        "operationId": "bekor_qilish_buyurtmalar__buyurtma_id__bekor_qilish_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "buyurtma_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Buyurtma Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuyurtmaChiqish"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Avtorizatsiya talab qilinadi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XatoJavob"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "tags": [
+          "Tizim"
+        ],
+        "summary": "Bosh sahifa",
+        "operationId": "bosh_sahifa__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BuyurtmaChiqish": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "foydalanuvchi_id": {
+            "type": "integer",
+            "title": "Foydalanuvchi Id"
+          },
+          "holati": {
+            "$ref": "#/components/schemas/BuyurtmaHolati"
+          },
+          "jami_summa": {
+            "type": "integer",
+            "title": "Jami Summa"
+          },
+          "yaratilgan": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Yaratilgan"
+          },
+          "qatorlar": {
+            "items": {
+              "$ref": "#/components/schemas/BuyurtmaQatoriChiqish"
+            },
+            "type": "array",
+            "title": "Qatorlar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "foydalanuvchi_id",
+          "holati",
+          "jami_summa",
+          "yaratilgan",
+          "qatorlar"
+        ],
+        "title": "BuyurtmaChiqish"
+      },
+      "BuyurtmaHolati": {
+        "type": "string",
+        "enum": [
+          "yangi",
+          "tolangan",
+          "bekor_qilingan"
+        ],
+        "title": "BuyurtmaHolati"
+      },
+      "BuyurtmaQatoriChiqish": {
+        "properties": {
+          "mahsulot_id": {
+            "type": "integer",
+            "title": "Mahsulot Id"
+          },
+          "miqdor": {
+            "type": "integer",
+            "title": "Miqdor"
+          },
+          "narx": {
+            "type": "integer",
+            "title": "Narx"
+          },
+          "summa": {
+            "type": "integer",
+            "title": "Summa"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mahsulot_id",
+          "miqdor",
+          "narx",
+          "summa"
+        ],
+        "title": "BuyurtmaQatoriChiqish"
+      },
+      "BuyurtmaQatoriKirish": {
+        "properties": {
+          "mahsulot_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Mahsulot Id",
+            "examples": [
+              1
+            ]
+          },
+          "miqdor": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Miqdor",
+            "examples": [
+              2
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "mahsulot_id",
+          "miqdor"
+        ],
+        "title": "BuyurtmaQatoriKirish"
+      },
+      "BuyurtmaYaratish": {
+        "properties": {
+          "qatorlar": {
+            "items": {
+              "$ref": "#/components/schemas/BuyurtmaQatoriKirish"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Qatorlar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "qatorlar"
+        ],
+        "title": "BuyurtmaYaratish"
+      },
+      "FoydalanuvchiChiqish": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "login": {
+            "type": "string",
+            "title": "Login"
+          },
+          "rol": {
+            "$ref": "#/components/schemas/Rol"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "login",
+          "rol"
+        ],
+        "title": "FoydalanuvchiChiqish"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Kirish": {
+        "properties": {
+          "login": {
+            "type": "string",
+            "title": "Login",
+            "examples": [
+              "admin"
+            ]
+          },
+          "parol": {
+            "type": "string",
+            "title": "Parol",
+            "examples": [
+              "admin123"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "login",
+          "parol"
+        ],
+        "title": "Kirish"
+      },
+      "MahsulotChiqish": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nomi": {
+            "type": "string",
+            "title": "Nomi"
+          },
+          "narx": {
+            "type": "integer",
+            "title": "Narx"
+          },
+          "qoldiq": {
+            "type": "integer",
+            "title": "Qoldiq"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nomi",
+          "narx",
+          "qoldiq"
+        ],
+        "title": "MahsulotChiqish"
+      },
+      "MahsulotYangilash": {
+        "properties": {
+          "nomi": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nomi"
+          },
+          "narx": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Narx"
+          },
+          "qoldiq": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qoldiq"
+          }
+        },
+        "type": "object",
+        "title": "MahsulotYangilash"
+      },
+      "MahsulotYaratish": {
+        "properties": {
+          "nomi": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Nomi",
+            "examples": [
+              "Noutbuk"
+            ]
+          },
+          "narx": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Narx",
+            "description": "Narx so'mda",
+            "examples": [
+              7500000
+            ]
+          },
+          "qoldiq": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Qoldiq",
+            "description": "Ombordagi miqdor",
+            "default": 0,
+            "examples": [
+              10
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "nomi",
+          "narx"
+        ],
+        "title": "MahsulotYaratish"
+      },
+      "Rol": {
+        "type": "string",
+        "enum": [
+          "mijoz",
+          "admin"
+        ],
+        "title": "Rol"
+      },
+      "RoyxatdanOtish": {
+        "properties": {
+          "login": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 3,
+            "title": "Login",
+            "examples": [
+              "mijoz1"
+            ]
+          },
+          "parol": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 6,
+            "title": "Parol",
+            "examples": [
+              "maxfiy123"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "login",
+          "parol"
+        ],
+        "title": "RoyxatdanOtish"
+      },
+      "TokenJavob": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_turi": {
+            "type": "string",
+            "title": "Token Turi",
+            "default": "bearer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token"
+        ],
+        "title": "TokenJavob"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "XatoJavob": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "XatoJavob"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Kirish (login) orqali olingan JWT token",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Autentifikatsiya",
+      "description": "Ro'yxatdan o'tish va tizimga kirish"
+    },
+    {
+      "name": "Mahsulotlar",
+      "description": "Mahsulotlar katalogi"
+    },
+    {
+      "name": "Buyurtmalar",
+      "description": "Buyurtma berish, to'lash va bekor qilish"
+    },
+    {
+      "name": "Tizim",
+      "description": "Salomatlik tekshiruvi va ko'rsatkichlar"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-me-in-production-please}
+      ADMIN_PAROL: ${ADMIN_PAROL:-admin123}
+      LOG_DARAJA: INFO
+      LOG_FORMAT: json
+    volumes:
+      - dokon-data:/data        # SQLite fayli konteyner o'chsa ham saqlanib qoladi
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - api
+
+volumes:
+  dokon-data:

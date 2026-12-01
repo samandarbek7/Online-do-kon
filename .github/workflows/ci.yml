@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  test:
+    name: Testlar (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Kutubxonalarni o'rnatish
+        run: pip install -r requirements-dev.txt
+
+      - name: Testlarni ishga tushirish (qamrov 80% dan past bo'lmasligi kerak)
+        run: pytest --cov=app --cov-report=term-missing --cov-fail-under=80
+
+  docker:
+    name: Docker image yig'ish
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image yig'ish
+        run: docker build -t online-dokon:ci .
