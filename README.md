@@ -5,6 +5,7 @@ Laboratoriya mashg'ulotlari L1–L15 uchun yagona loyiha sifatida ishlab chiqilg
 
 ## Imkoniyatlar
 
+- Do'konning veb-sahifasi (`/dokon`): mahsulotlar, savat, buyurtmalar, kirish va ro'yxatdan o'tish
 - Mahsulotlar katalogi (ro'yxat, id bo'yicha olish, qo'shish, o'zgartirish, o'chirish)
 - Buyurtma berish, to'lash va bekor qilish; ombor qoldig'i tranzaksiya bilan boshqariladi
 - JWT asosidagi autentifikatsiya va rollar (`mijoz`, `admin`)
@@ -22,6 +23,7 @@ Online do'kon/
 │   ├── container.py               # kompozitsiya ildizi: bog'liqliklar shu yerda ulanadi
 │   ├── config.py                  # sozlamalar (muhit o'zgaruvchilaridan)
 │   ├── seed.py                    # boshlang'ich ma'lumotlar (admin, namunaviy mahsulotlar)
+│   ├── static/index.html          # do'konning veb-sahifasi (API'dan foydalanadi)
 │   ├── domain/                    # biznes yadro (hech narsaga bog'liq emas)
 │   │   ├── models.py              #   Mahsulot, Buyurtma, Foydalanuvchi va biznes qoidalari
 │   │   ├── events.py              #   domen hodisalari
@@ -65,7 +67,12 @@ pip install -r requirements-dev.txt
 python -m uvicorn app.main:app
 ```
 
-Brauzerda `http://127.0.0.1:8000/docs` ochiladi. Birinchi ishga tushirishda baza avtomatik yaratiladi (migratsiyalar
+Brauzerda quyidagi manzillar ochiladi:
+
+- `http://127.0.0.1:8000/dokon` — do'kon sahifasi (mahsulotlar, savat, buyurtma)
+- `http://127.0.0.1:8000/docs` — API hujjati (Swagger)
+
+Birinchi ishga tushirishda baza avtomatik yaratiladi (migratsiyalar
 bajariladi), administrator va 3 ta namunaviy mahsulot qo'shiladi.
 
 Standart administrator: login `admin`, parol `admin123` (haqiqiy muhitda `ADMIN_PAROL` va `SECRET_KEY` ni o'zgartiring).

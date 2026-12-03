@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online do'kon</title>
+<style>
+  :root {
+    --bg: #f4f6fa; --karta: #ffffff; --matn: #1d2330; --xira: #667085;
+    --asosiy: #2563eb; --asosiy-to: #1d4ed8; --yaxshi: #15803d; --xato: #dc2626;
+    --chegara: #e4e7ec; --kam: #b45309;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1420; --karta: #1a2132; --matn: #e8ebf2; --xira: #9aa4b8;
+            --chegara: #2b3550; --yaxshi: #4ade80; --xato: #f87171; --kam: #fbbf24; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--matn);
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.45; }
+  header { background: var(--karta); border-bottom: 1px solid var(--chegara); padding: 12px 20px;
+           display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  header h1 { margin: 0; font-size: 1.35rem; }
+  .auth { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  input { padding: 8px 10px; border: 1px solid var(--chegara); border-radius: 8px;
+          background: var(--bg); color: var(--matn); font-size: 0.95rem; min-width: 0; }
+  button { padding: 8px 14px; border: 0; border-radius: 8px; background: var(--asosiy); color: #fff;
+           font-size: 0.95rem; cursor: pointer; }
+  button:hover:not(:disabled) { background: var(--asosiy-to); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.ikkinchi { background: transparent; color: var(--asosiy); border: 1px solid var(--asosiy); }
+  button.xavfli { background: transparent; color: var(--xato); border: 1px solid var(--xato); }
+  main { display: grid; grid-template-columns: 1fr 360px; gap: 20px; padding: 20px; max-width: 1200px; margin: 0 auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--karta); border: 1px solid var(--chegara); border-radius: 12px;
+            padding: 16px; margin-bottom: 16px; }
+  section h2 { margin: 0 0 12px; font-size: 1.1rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .mahsulot { border: 1px solid var(--chegara); border-radius: 10px; padding: 12px;
+              display: flex; flex-direction: column; gap: 6px; }
+  .mahsulot h3 { margin: 0; font-size: 1rem; }
+  .narx { font-weight: 700; }
+  .qoldiq { color: var(--xira); font-size: 0.88rem; }
+  .qoldiq.kam { color: var(--kam); }
+  .qator { display: flex; justify-content: space-between; align-items: center; gap: 8px;
+           padding: 6px 0; border-bottom: 1px dashed var(--chegara); font-size: 0.93rem; }
+  .qator:last-child { border-bottom: 0; }
+  .miqdor button { padding: 2px 9px; }
+  .jami { display: flex; justify-content: space-between; font-weight: 700; margin: 10px 0; }
+  .bosh { color: var(--xira); font-size: 0.93rem; }
+  .buyurtma { border: 1px solid var(--chegara); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+  .buyurtma .tepa { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px; }
+  .holat { font-size: 0.8rem; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--chegara); }
+  .holat.tolangan { color: var(--yaxshi); border-color: var(--yaxshi); }
+  .holat.bekor_qilingan { color: var(--xato); border-color: var(--xato); }
+  .tugmalar { display: flex; gap: 8px; margin-top: 8px; }
+  .forma { display: grid; gap: 8px; }
+  [hidden] { display: none !important; }
+  #xabar { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); padding: 10px 18px;
+           border-radius: 10px; color: #fff; background: var(--yaxshi); max-width: 90vw; z-index: 10; }
+  #xabar.xato { background: var(--xato); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Online do'kon</h1>
+  <div class="auth" id="auth-forma">
+    <input id="login" placeholder="Login" autocomplete="username" size="12">
+    <input id="parol" type="password" placeholder="Parol" autocomplete="current-password" size="12">
+    <button id="kirish-tugma">Kirish</button>
+    <button id="royxat-tugma" class="ikkinchi">Ro'yxatdan o'tish</button>
+  </div>
+  <div class="auth" id="auth-foydalanuvchi" hidden>
+    <span id="salom"></span>
+    <button id="chiqish-tugma" class="ikkinchi">Chiqish</button>
+  </div>
+</header>
+
+<main>
+  <div>
+    <section>
+      <h2>Mahsulotlar</h2>
+      <div id="mahsulotlar" class="grid"></div>
+    </section>
+    <section id="admin-bolim" hidden>
+      <h2>Mahsulot qo'shish (administrator)</h2>
+      <div class="forma">
+        <input id="yangi-nomi" placeholder="Nomi">
+        <input id="yangi-narx" type="number" min="1" placeholder="Narxi (so'm)">
+        <input id="yangi-qoldiq" type="number" min="0" placeholder="Ombordagi miqdor">
+        <button id="qosh-tugma">Qo'shish</button>
+      </div>
+    </section>
+  </div>
+
+  <div>
+    <section>
+      <h2>Savat</h2>
+      <div id="savat"></div>
+      <div class="jami"><span>Jami:</span><span id="savat-jami">0 so'm</span></div>
+      <button id="buyurtma-tugma" disabled>Buyurtma berish</button>
+    </section>
+    <section id="buyurtmalar-bolim" hidden>
+      <h2>Buyurtmalarim</h2>
+      <div id="buyurtmalar"></div>
+    </section>
+  </div>
+</main>
+
+<div id="xabar" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var token = null;
+  try { token = localStorage.getItem("token"); } catch (e) { token = null; }
+  var men = null;
+  var mahsulotlar = [];
+  var savat = new Map(); // mahsulot id -> miqdor
+  var HOLATLAR = { yangi: "Yangi", tolangan: "To'langan", bekor_qilingan: "Bekor qilingan" };
+
+  function pul(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm"; }
+
+  var xabarVaqti = null;
+  function xabar(matn, xato) {
+    var el = $("xabar");
+    el.textContent = matn;
+    el.className = xato ? "xato" : "";
+    el.hidden = false;
+    clearTimeout(xabarVaqti);
+    xabarVaqti = setTimeout(function () { el.hidden = true; }, 3500);
+  }
+
+  function elem(tag, sinf, matn) {
+    var el = document.createElement(tag);
+    if (sinf) el.className = sinf;
+    if (matn !== undefined) el.textContent = matn;
+    return el;
+  }
+
+  async function api(yol, opts) {
+    opts = opts || {};
+    var sarlavhalar = {};
+    if (opts.body !== undefined) sarlavhalar["Content-Type"] = "application/json";
+    if (token) sarlavhalar["Authorization"] = "Bearer " + token;
+    var javob = await fetch(yol, {
+      method: opts.method || "GET",
+      headers: sarlavhalar,
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined
+    });
+    if (javob.status === 204) return null;
+    var data = null;
+    try { data = await javob.json(); } catch (e) { data = null; }
+    if (!javob.ok) {
+      var d = data && data.detail;
+      if (Array.isArray(d)) d = d.map(function (x) { return x.msg; }).join("; ");
+      throw new Error(d || ("Xato: " + javob.status));
+    }
+    return data;
+  }
+
+  // ---------- mahsulotlar ----------
+  async function mahsulotlarniYukla() {
+    try {
+      mahsulotlar = await api("/mahsulotlar?limit=100");
+    } catch (e) { xabar(e.message, true); mahsulotlar = []; }
+    // omborda bo'lmagan yoki kamaygan mahsulotlar uchun savatni moslaymiz
+    savat.forEach(function (miqdor, id) {
+      var m = mahsulotlar.find(function (x) { return x.id === id; });
+      if (!m || m.qoldiq <= 0) savat.delete(id);
+      else if (miqdor > m.qoldiq) savat.set(id, m.qoldiq);
+    });
+    mahsulotlarniChiz();
+    savatniChiz();
+  }
+
+  function mahsulotlarniChiz() {
+    var quti = $("mahsulotlar");
+    quti.replaceChildren();
+    if (mahsulotlar.length === 0) quti.appendChild(elem("div", "bosh", "Hozircha mahsulot yo'q"));
+    mahsulotlar.forEach(function (m) {
+      var karta = elem("div", "mahsulot");
+      karta.setAttribute("data-id", String(m.id));
+      karta.appendChild(elem("h3", "", m.nomi));
+      karta.appendChild(elem("div", "narx", pul(m.narx)));
+      karta.appendChild(elem("div", "qoldiq" + (m.qoldiq <= 5 ? " kam" : ""),
+        m.qoldiq > 0 ? "Omborda: " + m.qoldiq + " ta" : "Tugagan"));
+      var tugma = elem("button", "", "Savatga");
+      tugma.disabled = m.qoldiq <= 0;
+      tugma.addEventListener("click", function () { savatgaQosh(m); });
+      karta.appendChild(tugma);
+      if (men && men.rol === "admin") {
+        var ochir = elem("button", "xavfli", "O'chirish");
+        ochir.addEventListener("click", function () { mahsulotniOchir(m); });
+        karta.appendChild(ochir);
+      }
+      quti.appendChild(karta);
+    });
+  }
+
+  async function mahsulotniOchir(m) {
+    try {
+      await api("/mahsulotlar/" + m.id, { method: "DELETE" });
+      xabar("\"" + m.nomi + "\" o'chirildi");
+      savat.delete(m.id);
+      await mahsulotlarniYukla();
+    } catch (e) { xabar(e.message, true); }
+  }
+
+  async function mahsulotQosh() {
+    var nomi = $("yangi-nomi").value.trim();
+    var narx = parseInt($("yangi-narx").value, 10);
+    var qoldiq = parseInt($("yangi-qoldiq").value || "0", 10);
+    try {
+      await api("/mahsulotlar", { method: "POST", body: { nomi: nomi, narx: narx, qoldiq: qoldiq } });
+      xabar("Mahsulot qo'shildi");
+      $("yangi-nomi").value = ""; $("yangi-narx").value = ""; $("yangi-qoldiq").value = "";
+      await mahsulotlarniYukla();
+    } catch (e) { xabar(e.message, true); }
+  }
+
+  // ---------- savat ----------
+  function savatgaQosh(m) {
+    var hozir = savat.get(m.id) || 0;
+    if (hozir + 1 > m.qoldiq) { xabar("Omborda yetarli mahsulot yo'q", true); return; }
+    savat.set(m.id, hozir + 1);
+    savatniChiz();
+  }
+
+  function savatniChiz() {
+    var quti = $("savat");
+    quti.replaceChildren();
+    var jami = 0;
+    if (savat.size === 0) quti.appendChild(elem("div", "bosh", "Savat bo'sh"));
+    savat.forEach(function (miqdor, id) {
+      var m = mahsulotlar.find(function (x) { return x.id === id; });
+      if (!m) return;
+      jami += m.narx * miqdor;
+      var qator = elem("div", "qator");
+      qator.appendChild(elem("span", "", m.nomi + " (" + pul(m.narx) + ")"));
+      var boshqaruv = elem("span", "miqdor");
+      var kam = elem("button", "ikkinchi", "−");
+      kam.addEventListener("click", function () {
+        if (miqdor <= 1) savat.delete(id); else savat.set(id, miqdor - 1);
+        savatniChiz();
+      });
+      var kop = elem("button", "ikkinchi", "+");
+      kop.addEventListener("click", function () { savatgaQosh(m); });
+      boshqaruv.append(kam, elem("span", "", " " + miqdor + " "), kop);
+      qator.appendChild(boshqaruv);
+      quti.appendChild(qator);
+    });
+    $("savat-jami").textContent = pul(jami);
+    $("buyurtma-tugma").disabled = savat.size === 0;
+  }
+
+  async function buyurtmaBer() {
+    if (!men) { xabar("Buyurtma berish uchun avval tizimga kiring", true); return; }
+    var qatorlar = [];
+    savat.forEach(function (miqdor, id) { qatorlar.push({ mahsulot_id: id, miqdor: miqdor }); });
+    try {
+      var b = await api("/buyurtmalar", { method: "POST", body: { qatorlar: qatorlar } });
+      savat.clear();
+      xabar("Buyurtma #" + b.id + " qabul qilindi");
+      await mahsulotlarniYukla();
+      await buyurtmalarniYukla();
+    } catch (e) { xabar(e.message, true); }
+  }
+
+  // ---------- buyurtmalar ----------
+  async function buyurtmalarniYukla() {
+    var bolim = $("buyurtmalar-bolim");
+    var quti = $("buyurtmalar");
+    quti.replaceChildren();
+    if (!men) { bolim.hidden = true; return; }
+    bolim.hidden = false;
+    var royxat = [];
+    try { royxat = await api("/buyurtmalar?limit=100"); } catch (e) { xabar(e.message, true); }
+    if (royxat.length === 0) quti.appendChild(elem("div", "bosh", "Hozircha buyurtma yo'q"));
+    royxat.slice().reverse().forEach(function (b) {
+      var karta = elem("div", "buyurtma");
+      var tepa = elem("div", "tepa");
+      tepa.appendChild(elem("span", "", "Buyurtma #" + b.id));
+      tepa.appendChild(elem("span", "holat " + b.holati, HOLATLAR[b.holati] || b.holati));
+      karta.appendChild(tepa);
+      b.qatorlar.forEach(function (q) {
+        var m = mahsulotlar.find(function (x) { return x.id === q.mahsulot_id; });
+        karta.appendChild(elem("div", "qator",
+          (m ? m.nomi : "Mahsulot #" + q.mahsulot_id) + " × " + q.miqdor + " = " + pul(q.summa)));
+      });
+      karta.appendChild(elem("div", "jami", ""));
+      karta.lastChild.append(elem("span", "", "Jami:"), elem("span", "", pul(b.jami_summa)));
+      if (b.holati === "yangi") {
+        var tugmalar = elem("div", "tugmalar");
+        var tolash = elem("button", "", "To'lash");
+        tolash.addEventListener("click", function () { buyurtmaAmali(b.id, "tolash", "To'landi"); });
+        var bekor = elem("button", "xavfli", "Bekor qilish");
+        bekor.addEventListener("click", function () { buyurtmaAmali(b.id, "bekor-qilish", "Bekor qilindi"); });
+        tugmalar.append(tolash, bekor);
+        karta.appendChild(tugmalar);
+      }
+      quti.appendChild(karta);
+    });
+  }
+
+  async function buyurtmaAmali(id, amal, matn) {
+    try {
+      await api("/buyurtmalar/" + id + "/" + amal, { method: "POST" });
+      xabar("Buyurtma #" + id + ": " + matn);
+      await mahsulotlarniYukla();
+      await buyurtmalarniYukla();
+    } catch (e) { xabar(e.message, true); }
+  }
+
+  // ---------- kirish ----------
+  async function meniYukla() {
+    men = null;
+    if (token) {
+      try { men = await api("/auth/men"); }
+      catch (e) {
+        token = null;
+        try { localStorage.removeItem("token"); } catch (x) { /* e'tibor bermaymiz */ }
+      }
+    }
+    var kirgan = men !== null;
+    $("auth-forma").hidden = kirgan;
+    $("auth-foydalanuvchi").hidden = !kirgan;
+    $("admin-bolim").hidden = !(kirgan && men.rol === "admin");
+    $("salom").textContent = kirgan ? "Salom, " + men.login + " (" + men.rol + ")" : "";
+    mahsulotlarniChiz();
+    await buyurtmalarniYukla();
+  }
+
+  async function kirish() {
+    var login = $("login").value.trim();
+    var parol = $("parol").value;
+    try {
+      var t = await api("/auth/kirish", { method: "POST", body: { login: login, parol: parol } });
+      token = t.access_token;
+      try { localStorage.setItem("token", token); } catch (e) { /* e'tibor bermaymiz */ }
+      $("parol").value = "";
+      await meniYukla();
+      xabar("Xush kelibsiz, " + men.login);
+    } catch (e) { xabar(e.message, true); }
+  }
+
+  async function royxatdanOt() {
+    var login = $("login").value.trim();
+    var parol = $("parol").value;
+    try {
+      await api("/auth/royxatdan-otish", { method: "POST", body: { login: login, parol: parol } });
+      await kirish();
+    } catch (e) { xabar(e.message, true); }
+  }
+
+  async function chiqish() {
+    token = null;
+    try { localStorage.removeItem("token"); } catch (e) { /* e'tibor bermaymiz */ }
+    await meniYukla();
+    xabar("Tizimdan chiqdingiz");
+  }
+
+  $("kirish-tugma").addEventListener("click", kirish);
+  $("royxat-tugma").addEventListener("click", royxatdanOt);
+  $("chiqish-tugma").addEventListener("click", chiqish);
+  $("buyurtma-tugma").addEventListener("click", buyurtmaBer);
+  $("qosh-tugma").addEventListener("click", mahsulotQosh);
+  $("parol").addEventListener("keydown", function (e) { if (e.key === "Enter") kirish(); });
+
+  mahsulotlarniYukla().then(meniYukla);
+})();
+</script>
+</body>
+</html>

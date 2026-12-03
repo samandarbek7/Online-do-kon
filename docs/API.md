@@ -62,7 +62,8 @@ To'liq OpenAPI tavsifi: [`openapi.json`](openapi.json).
 
 | Metod | Yo'l | Tavsif |
 |---|---|---|
-| GET | `/` | Bosh sahifa |
+| GET | `/` | Bosh sahifa (JSON) |
+| GET | `/dokon` | Do'konning veb-sahifasi (HTML). U yuqoridagi API'dan foydalanadi |
 | GET | `/health` | Salomatlik tekshiruvi (bazaga murojaat bilan) |
 | GET | `/metrics` | Prometheus formatidagi ko'rsatkichlar |
 

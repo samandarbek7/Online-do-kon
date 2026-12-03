@@ -14,6 +14,11 @@ def test_bosh_sahifa(client):
     javob = client.get("/")
     assert javob.status_code == 200
     assert "ishlayapti" in javob.json()["xabar"]
+    # do'konning veb-sahifasi ham ochiladi
+    dokon = client.get("/dokon")
+    assert dokon.status_code == 200
+    assert dokon.headers["content-type"].startswith("text/html")
+    assert "Online do'kon" in dokon.text
 
 
 def test_request_id_javobda_qaytariladi(client):

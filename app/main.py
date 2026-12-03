@@ -3,9 +3,10 @@ import logging
 import time
 import uuid
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from app.api.routers import auth, buyurtmalar, mahsulotlar, tizim
 from app.config import Settings
@@ -16,6 +17,8 @@ from app.infrastructure.logging_config import request_id_var, setup_logging
 from app.seed import boshlangich_malumotlar
 
 log = logging.getLogger("dokon")
+
+STATIK_PAPKA = Path(__file__).resolve().parent / "static"
 
 TAVSIF = """
 **Online do'kon** — mahsulotlar va buyurtmalarni boshqarish uchun REST API.
@@ -75,7 +78,12 @@ def create_app(sozlamalar: Settings | None = None) -> FastAPI:
 
     @app.get("/", tags=["Tizim"], summary="Bosh sahifa")
     def bosh_sahifa():
-        return {"xabar": "Online do'kon API ishlayapti", "hujjatlar": "/docs"}
+        return {"xabar": "Online do'kon API ishlayapti", "dokon": "/dokon", "hujjatlar": "/docs"}
+
+    @app.get("/dokon", response_class=HTMLResponse, include_in_schema=False)
+    def dokon_sahifasi():
+        """Do'konning veb-sahifasi: mahsulotlar, savat, buyurtmalar. API'dan foydalanadi."""
+        return HTMLResponse((STATIK_PAPKA / "index.html").read_text(encoding="utf-8"))
 
     @app.exception_handler(xatolar.DomainXato)
     async def domain_xatosi(request: Request, xato: xatolar.DomainXato):
