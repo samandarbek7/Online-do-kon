@@ -19,7 +19,8 @@ def test_toliq_senariy(tmp_path):
         # 1. Migratsiya va boshlang'ich ma'lumotlar: 3 ta namunaviy mahsulot yaratilgan
         assert c.get("/health").json()["holat"] == "ok"
         katalog = c.get("/mahsulotlar").json()
-        assert [m["nomi"] for m in katalog] == ["Noutbuk", "Sichqoncha", "Klaviatura"]
+        assert len(katalog) == 18
+        assert katalog[0]["nomi"] == "MacBook Air M3"
 
         # 2. Administrator yangi mahsulot qo'shadi
         admin = {
@@ -41,10 +42,10 @@ def test_toliq_senariy(tmp_path):
             json={"qatorlar": [{"mahsulot_id": 1, "miqdor": 2}, {"mahsulot_id": yangi["id"], "miqdor": 3}]},
             headers=ali,
         ).json()
-        assert buyurtma["jami_summa"] == 2 * 7_500_000 + 3 * 200_000
+        assert buyurtma["jami_summa"] == 2 * 14_500_000 + 3 * 200_000
 
         # 4. Ombor qoldig'i kamaydi; Quloqchin qoldig'i 3 ga tushdi (ogohlantirish hodisasi)
-        assert c.get("/mahsulotlar/1").json()["qoldiq"] == 8
+        assert c.get("/mahsulotlar/1").json()["qoldiq"] == 10
         assert c.get(f"/mahsulotlar/{yangi['id']}").json()["qoldiq"] == 3
         assert statistika.sanoq["qoldiq_kam"] == 1
 
@@ -56,9 +57,9 @@ def test_toliq_senariy(tmp_path):
         ikkinchi = c.post(
             "/buyurtmalar", json={"qatorlar": [{"mahsulot_id": 2, "miqdor": 5}]}, headers=ali
         ).json()
-        assert c.get("/mahsulotlar/2").json()["qoldiq"] == 45
+        assert c.get("/mahsulotlar/2").json()["qoldiq"] == 3
         c.post(f"/buyurtmalar/{ikkinchi['id']}/bekor-qilish", headers=ali)
-        assert c.get("/mahsulotlar/2").json()["qoldiq"] == 50
+        assert c.get("/mahsulotlar/2").json()["qoldiq"] == 8
 
         # 7. Xavfsizlik: boshqa mijoz buyurtmani ko'ra olmaydi, admin ko'ra oladi
         c.post("/auth/royxatdan-otish", json={"login": "vali", "parol": "maxfiy123"})

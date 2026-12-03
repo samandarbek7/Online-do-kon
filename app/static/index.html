@@ -3,110 +3,335 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Online do'kon</title>
+<title>TechStore — Texnika Online do'koni</title>
 <style>
-  :root {
-    --bg: #f4f6fa; --karta: #ffffff; --matn: #1d2330; --xira: #667085;
-    --asosiy: #2563eb; --asosiy-to: #1d4ed8; --yaxshi: #15803d; --xato: #dc2626;
-    --chegara: #e4e7ec; --kam: #b45309;
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body {
+    background-color: #090d16;
+    background-image: 
+      radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.15) 0%, transparent 40%),
+      radial-gradient(circle at 85% 75%, rgba(139, 92, 246, 0.15) 0%, transparent 40%),
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    color: #f8fafc;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
   }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #0f1420; --karta: #1a2132; --matn: #e8ebf2; --xira: #9aa4b8;
-            --chegara: #2b3550; --yaxshi: #4ade80; --xato: #f87171; --kam: #fbbf24; }
+
+  /* Navbar */
+  .navbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    padding: 0.9rem 5%; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08); position: sticky; top: 0; z-index: 100; gap: 1rem;
   }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--matn);
-         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.45; }
-  header { background: var(--karta); border-bottom: 1px solid var(--chegara); padding: 12px 20px;
-           display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-  header h1 { margin: 0; font-size: 1.35rem; }
-  .auth { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  input { padding: 8px 10px; border: 1px solid var(--chegara); border-radius: 8px;
-          background: var(--bg); color: var(--matn); font-size: 0.95rem; min-width: 0; }
-  button { padding: 8px 14px; border: 0; border-radius: 8px; background: var(--asosiy); color: #fff;
-           font-size: 0.95rem; cursor: pointer; }
-  button:hover:not(:disabled) { background: var(--asosiy-to); }
-  button:disabled { opacity: 0.45; cursor: not-allowed; }
-  button.ikkinchi { background: transparent; color: var(--asosiy); border: 1px solid var(--asosiy); }
-  button.xavfli { background: transparent; color: var(--xato); border: 1px solid var(--xato); }
-  main { display: grid; grid-template-columns: 1fr 360px; gap: 20px; padding: 20px; max-width: 1200px; margin: 0 auto; }
-  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
-  section { background: var(--karta); border: 1px solid var(--chegara); border-radius: 12px;
-            padding: 16px; margin-bottom: 16px; }
-  section h2 { margin: 0 0 12px; font-size: 1.1rem; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
-  .mahsulot { border: 1px solid var(--chegara); border-radius: 10px; padding: 12px;
-              display: flex; flex-direction: column; gap: 6px; }
-  .mahsulot h3 { margin: 0; font-size: 1rem; }
-  .narx { font-weight: 700; }
-  .qoldiq { color: var(--xira); font-size: 0.88rem; }
-  .qoldiq.kam { color: var(--kam); }
-  .qator { display: flex; justify-content: space-between; align-items: center; gap: 8px;
-           padding: 6px 0; border-bottom: 1px dashed var(--chegara); font-size: 0.93rem; }
-  .qator:last-child { border-bottom: 0; }
-  .miqdor button { padding: 2px 9px; }
-  .jami { display: flex; justify-content: space-between; font-weight: 700; margin: 10px 0; }
-  .bosh { color: var(--xira); font-size: 0.93rem; }
-  .buyurtma { border: 1px solid var(--chegara); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
-  .buyurtma .tepa { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px; }
-  .holat { font-size: 0.8rem; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--chegara); }
-  .holat.tolangan { color: var(--yaxshi); border-color: var(--yaxshi); }
-  .holat.bekor_qilingan { color: var(--xato); border-color: var(--xato); }
-  .tugmalar { display: flex; gap: 8px; margin-top: 8px; }
-  .forma { display: grid; gap: 8px; }
+  .logo {
+    font-size: 1.45rem; font-weight: 800;
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  #search-input {
+    flex: 1; min-width: 200px; max-width: 380px; padding: 0.6rem 1rem; border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(30, 41, 59, 0.8);
+    color: white; outline: none; font-size: 0.92rem;
+  }
+  #search-input:focus { border-color: #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.25); }
+
+  .nav-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .auth-box { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .auth-box input {
+    padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.15);
+    background: #1e293b; color: white; font-size: 0.88rem; width: 115px; outline: none;
+  }
+  .auth-box input:focus { border-color: #38bdf8; }
+
+  .btn {
+    padding: 0.55rem 1rem; border: none; border-radius: 8px; cursor: pointer;
+    font-weight: 600; font-size: 0.88rem; transition: 0.2s; color: white;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, #2563eb, #4f46e5); }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.12); }
+  .btn-outline { background: transparent; border: 1px solid #38bdf8; color: #38bdf8; }
+  .btn-outline:hover:not(:disabled) { background: rgba(56, 189, 248, 0.15); }
+  .btn-success { background: linear-gradient(135deg, #10b981, #059669); }
+  .btn-success:hover:not(:disabled) { filter: brightness(1.1); }
+  .btn-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #f87171; }
+  .btn-danger:hover:not(:disabled) { background: #ef4444; color: white; }
+
+  .cart-btn {
+    background: linear-gradient(135deg, #2563eb, #4f46e5); color: white; border: none;
+    padding: 0.6rem 1.1rem; border-radius: 10px; cursor: pointer; font-weight: 600;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  }
+
+  /* Filtrlar va Admin panel */
+  .container { max-width: 1280px; width: 100%; margin: 0 auto; padding: 1.5rem 5% 3rem; flex-grow: 1; }
+  .controls-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;
+  }
+  .filters { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 0.5rem 1.1rem; border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(30, 41, 59, 0.6); color: #cbd5e1; border-radius: 25px;
+    cursor: pointer; font-weight: 500; transition: 0.2s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: #38bdf8; color: #090d16; border-color: #38bdf8; font-weight: 700;
+  }
+  .sort-select {
+    padding: 0.5rem 0.9rem; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.15);
+    background: #1e293b; color: #f8fafc; outline: none; cursor: pointer;
+  }
+
+  /* Admin panel */
+  .admin-panel {
+    background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 14px; padding: 1.2rem; margin-bottom: 1.8rem;
+  }
+  .admin-panel h3 { color: #38bdf8; margin-bottom: 0.8rem; font-size: 1.05rem; }
+  .admin-form { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .admin-form input {
+    flex: 1; min-width: 160px; padding: 0.6rem 0.9rem; border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.15); background: #1e293b; color: white; outline: none;
+  }
+
+  /* Mahsulotlar setkasi */
+  .products-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1.5rem;
+  }
+  .card {
+    background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px; overflow: hidden; backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); display: flex; flex-direction: column;
+    transition: all 0.25s ease; position: relative;
+  }
+  .card:hover { transform: translateY(-5px); border-color: rgba(56, 189, 248, 0.45); }
+  .badge {
+    position: absolute; top: 12px; left: 12px; padding: 0.28rem 0.65rem; border-radius: 6px;
+    font-size: 0.72rem; font-weight: 800; z-index: 10; text-transform: uppercase;
+  }
+  .badge.sale { background: #ef4444; color: white; }
+  .badge.hit { background: #f59e0b; color: #090d16; }
+  .badge.new { background: #10b981; color: white; }
+  .badge.out { background: #475569; color: #e2e8f0; }
+
+  .card-img-wrapper { cursor: pointer; overflow: hidden; }
+  .card-img { width: 100%; height: 190px; object-fit: cover; background: #1e293b; transition: 0.3s; }
+  .card:hover .card-img { transform: scale(1.05); }
+
+  .card-body { padding: 1.2rem; display: flex; flex-direction: column; flex-grow: 1; }
+  .card h3 { font-size: 1.1rem; color: #f1f5f9; margin-bottom: 0.35rem; cursor: pointer; }
+  .card h3:hover { color: #38bdf8; }
+  .card-desc { font-size: 0.85rem; color: #94a3b8; margin-bottom: 0.6rem; }
+  .stock-info { font-size: 0.82rem; color: #34d399; margin-bottom: 1rem; }
+  .stock-info.low { color: #fbbf24; }
+  .stock-info.empty { color: #f87171; }
+
+  .card-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: auto; padding-top: 0.8rem; border-top: 1px solid rgba(255, 255, 255, 0.06); gap: 0.5rem;
+  }
+  .price { font-weight: 700; color: #38bdf8; font-size: 1rem; }
+  .card-qty-box {
+    display: flex; align-items: center; gap: 0.5rem; background: rgba(30, 41, 59, 0.9);
+    border: 1px solid #38bdf8; padding: 0.25rem 0.55rem; border-radius: 8px;
+  }
+  .qty-btn {
+    width: 26px; height: 26px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.2);
+    background: #1e293b; color: white; font-weight: bold; cursor: pointer;
+  }
+  .qty-btn:hover { background: #38bdf8; color: #090d16; }
+
+  /* Modal */
+  .modal {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(6px);
+    display: flex; justify-content: center; align-items: center; z-index: 200; padding: 1rem;
+  }
   [hidden] { display: none !important; }
-  #xabar { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); padding: 10px 18px;
-           border-radius: 10px; color: #fff; background: var(--yaxshi); max-width: 90vw; z-index: 10; }
-  #xabar.xato { background: var(--xato); }
+  .modal-content {
+    background: #0f172a; border: 1px solid rgba(255, 255, 255, 0.14); color: #f8fafc;
+    width: 100%; max-width: 540px; border-radius: 16px; padding: 1.5rem;
+    max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 0.8rem; margin-bottom: 1rem;
+  }
+  .close-btn { background: none; border: none; color: #94a3b8; font-size: 1.3rem; cursor: pointer; }
+  .close-btn:hover { color: white; }
+
+  .cart-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.7rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); gap: 0.5rem;
+  }
+  .total-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.9rem; background: rgba(30, 41, 59, 0.8); border-radius: 10px;
+    font-size: 1.1rem; margin: 1rem 0;
+  }
+  .total-bar strong { color: #38bdf8; }
+
+  /* Buyurtmalar ro'yxati */
+  .order-card {
+    background: rgba(30, 41, 59, 0.6); border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px; padding: 0.9rem; margin-bottom: 0.8rem;
+  }
+  .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+  .status-pill { font-size: 0.78rem; padding: 0.2rem 0.6rem; border-radius: 99px; border: 1px solid #38bdf8; color: #38bdf8; }
+  .status-pill.tolangan { border-color: #10b981; color: #10b981; }
+  .status-pill.bekor_qilingan { border-color: #ef4444; color: #ef4444; }
+  .order-line { font-size: 0.88rem; color: #cbd5e1; padding: 0.2rem 0; }
+  .order-actions { display: flex; gap: 0.6rem; margin-top: 0.7rem; }
+
+  .detail-img { width: 100%; height: 240px; object-fit: cover; border-radius: 12px; margin-bottom: 1rem; }
+  .specs-list { list-style: none; background: rgba(30, 41, 59, 0.6); padding: 1rem; border-radius: 10px; margin: 1rem 0; }
+  .specs-list li { padding: 0.35rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-size: 0.9rem; color: #cbd5e1; }
+
+  /* Toast xabar */
+  #xabar {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    padding: 0.75rem 1.4rem; border-radius: 10px; color: #fff; background: #10b981;
+    font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 300;
+  }
+  #xabar.xato { background: #ef4444; }
+
+  /* Footer */
+  .footer {
+    background: rgba(15, 23, 42, 0.95); border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 2rem 5% 1.2rem; margin-top: auto;
+  }
+  .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
+  .footer p { color: #94a3b8; font-size: 0.88rem; margin-top: 0.4rem; }
+  .footer-bottom { text-align: center; padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.06); color: #64748b; font-size: 0.82rem; }
 </style>
 </head>
 <body>
-<header>
-  <h1>Online do'kon</h1>
-  <div class="auth" id="auth-forma">
-    <input id="login" placeholder="Login" autocomplete="username" size="12">
-    <input id="parol" type="password" placeholder="Parol" autocomplete="current-password" size="12">
-    <button id="kirish-tugma">Kirish</button>
-    <button id="royxat-tugma" class="ikkinchi">Ro'yxatdan o'tish</button>
-  </div>
-  <div class="auth" id="auth-foydalanuvchi" hidden>
-    <span id="salom"></span>
-    <button id="chiqish-tugma" class="ikkinchi">Chiqish</button>
+
+<header class="navbar">
+  <div class="logo">⚡ TechStore</div>
+  <input type="text" id="search-input" placeholder="Texnika qidirish...">
+  
+  <div class="nav-actions">
+    <div class="auth-box" id="auth-forma">
+      <input id="login" placeholder="Login" autocomplete="username">
+      <input id="parol" type="password" placeholder="Parol" autocomplete="current-password">
+      <button id="kirish-tugma" class="btn btn-primary">Kirish</button>
+      <button id="royxat-tugma" class="btn btn-outline">Ro'yxatdan o'tish</button>
+    </div>
+
+    <div class="auth-box" id="auth-foydalanuvchi" hidden>
+      <span id="salom" style="font-size:0.9rem; color:#38bdf8; font-weight:600;"></span>
+      <button id="orders-open-btn" class="btn btn-outline">📦 Buyurtmalarim</button>
+      <button id="chiqish-tugma" class="btn btn-danger">Chiqish</button>
+    </div>
+
+    <button id="cart-open-btn" class="cart-btn">
+      🛒 Savat (<span id="cart-count">0</span>)
+    </button>
   </div>
 </header>
 
-<main>
-  <div>
-    <section>
-      <h2>Mahsulotlar</h2>
-      <div id="mahsulotlar" class="grid"></div>
-    </section>
-    <section id="admin-bolim" hidden>
-      <h2>Mahsulot qo'shish (administrator)</h2>
-      <div class="forma">
-        <input id="yangi-nomi" placeholder="Nomi">
-        <input id="yangi-narx" type="number" min="1" placeholder="Narxi (so'm)">
-        <input id="yangi-qoldiq" type="number" min="0" placeholder="Ombordagi miqdor">
-        <button id="qosh-tugma">Qo'shish</button>
-      </div>
-    </section>
-  </div>
+<div class="container">
+  <!-- Admin paneli -->
+  <section id="admin-bolim" class="admin-panel" hidden>
+    <h3>➕ Yangi texnika qo'shish (Administrator)</h3>
+    <div class="admin-form">
+      <input id="yangi-nomi" placeholder="Nomi (masalan: MacBook Pro M3)">
+      <input id="yangi-narx" type="number" min="1" placeholder="Narxi (so'm)">
+      <input id="yangi-qoldiq" type="number" min="0" placeholder="Ombordagi soni">
+      <button id="qosh-tugma" class="btn btn-success">Bazaga qo'shish</button>
+    </div>
+  </section>
 
-  <div>
-    <section>
-      <h2>Savat</h2>
-      <div id="savat"></div>
-      <div class="jami"><span>Jami:</span><span id="savat-jami">0 so'm</span></div>
-      <button id="buyurtma-tugma" disabled>Buyurtma berish</button>
-    </section>
-    <section id="buyurtmalar-bolim" hidden>
-      <h2>Buyurtmalarim</h2>
-      <div id="buyurtmalar"></div>
-    </section>
+  <!-- Filtr va Saralash -->
+  <section class="controls-bar">
+    <div class="filters">
+      <button class="filter-btn active" data-cat="all">Barchasi</button>
+      <button class="filter-btn" data-cat="laptop">Noutbuklar</button>
+      <button class="filter-btn" data-cat="phone">Smartfonlar</button>
+      <button class="filter-btn" data-cat="accessory">Aksessuarlar</button>
+    </div>
+    <div style="display:flex; align-items:center; gap:0.8rem;">
+      <span id="total-products-label" style="color:#94a3b8; font-size:0.9rem;"></span>
+      <select id="sort-select" class="sort-select">
+        <option value="default">Tartiblash: Odatiy</option>
+        <option value="asc">Narx: Arzonidan qimmatiga</option>
+        <option value="desc">Narx: Qimmatidan arzoniga</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- Mahsulotlar katalogi -->
+  <main id="products-grid" class="products-grid"></main>
+</div>
+
+<!-- Mahsulot batafsil oynasi -->
+<div id="detail-modal" class="modal" hidden>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="detail-title">Mahsulot</h2>
+      <button class="close-btn" id="detail-close">✕</button>
+    </div>
+    <div id="detail-body"></div>
   </div>
-</main>
+</div>
+
+<!-- Savat oynasi -->
+<div id="cart-modal" class="modal" hidden>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Sizning savatingiz</h2>
+      <button class="close-btn" id="cart-close">✕</button>
+    </div>
+    <div id="savat"></div>
+    <div class="total-bar">
+      <span>Jami summa:</span>
+      <strong id="savat-jami">0 so'm</strong>
+    </div>
+    <p id="login-hint" style="color:#fbbf24; font-size:0.85rem; margin-bottom:0.8rem;" hidden>
+      ⚠️ Buyurtma berish uchun yuqoridan tizimga kiring yoki ro'yxatdan o'ting.
+    </p>
+    <button id="buyurtma-tugma" class="btn btn-primary" style="width:100%; padding:0.8rem; font-size:1rem;" disabled>
+      Buyurtmani rasmiylashtirish
+    </button>
+  </div>
+</div>
+
+<!-- Buyurtmalarim oynasi -->
+<div id="orders-modal" class="modal" hidden>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Mening buyurtmalarim</h2>
+      <button class="close-btn" id="orders-close">✕</button>
+    </div>
+    <div id="buyurtmalar"></div>
+  </div>
+</div>
 
 <div id="xabar" hidden></div>
+
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <div class="logo">⚡ TechStore</div>
+      <p>Clean Architecture va FastAPI asosida qurilgan zamonaviy texnika do'koni.</p>
+    </div>
+    <div>
+      <h4>Aloqa va Manzil</h4>
+      <p>📞 +998 (90) 123-45-67</p>
+      <p>📍 Samarqand sh., Amir Temur ko'chasi 15</p>
+    </div>
+    <div>
+      <h4>Tizim havolalari</h4>
+      <p><a href="/docs" target="_blank" style="color:#38bdf8; text-decoration:none;">📄 Swagger API Hujjatlari (/docs)</a></p>
+      <p><a href="/health" target="_blank" style="color:#38bdf8; text-decoration:none;">💚 Tizim holati (/health)</a></p>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 TechStore — Dasturiy injiniring loyihasi.</div>
+</footer>
 
 <script>
 (function () {
@@ -116,10 +341,150 @@
   try { token = localStorage.getItem("token"); } catch (e) { token = null; }
   var men = null;
   var mahsulotlar = [];
-  var savat = new Map(); // mahsulot id -> miqdor
+  var savat = new Map();
+  var joriyKategoriya = "all";
   var HOLATLAR = { yangi: "Yangi", tolangan: "To'langan", bekor_qilingan: "Bekor qilingan" };
 
   function pul(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm"; }
+
+  // Mahsulot nomiga qarab avtomatik rasm, kategoriya va xususiyatlarni aniqlash
+  function getVisualMeta(nomi) {
+    var n = nomi.toLowerCase();
+    if (n.includes("macbook")) {
+      return {
+        cat: "laptop", badge: { text: "-10% Chegirma", type: "sale" },
+        desc: "13.6 dyuym, 16GB RAM, 512GB SSD, Apple Silicon",
+        specs: ["Protsessor: Apple M3 (8-yadroli)", "Xotira: 16GB RAM / 512GB SSD", "Batareya: 18 soatgacha ishlash", "Kafolat: 1 yil rasmiy"],
+        img: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80"
+      };
+    }
+    if (n.includes("rog") || n.includes("asus")) {
+      return {
+        cat: "laptop", badge: { text: "HIT", type: "hit" },
+        desc: "Core i7, RTX 4060, 165Hz o'yin ekrani",
+        specs: ["Protsessor: Intel Core i7-13650HX", "Videokarta: NVIDIA RTX 4060 8GB", "Ekran: 16 dyuym FHD+ 165Hz", "Kafolat: 1 yil rasmiy"],
+        img: "https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=600&q=80"
+      };
+    }
+    if (n.includes("lenovo") || n.includes("hp") || n.includes("dell") || n.includes("noutbuk")) {
+      return {
+        cat: "laptop", badge: { text: "Yangi", type: "new" },
+        desc: "Yuqori unumdorlikka ega professional noutbuk",
+        specs: ["Protsessor: Ko'p yadroli tezkor CPU", "Xotira: DDR5 RAM + NVMe SSD", "Ekran: Yuqori aniqlikdagi IPS / OLED", "Kafolat: 1 yil rasmiy"],
+        img: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=600&q=80"
+      };
+    }
+    if (n.includes("ipad")) {
+      return {
+        cat: "laptop", badge: { text: "Yangi", type: "new" },
+        desc: "Liquid Retina displey, Apple M2 chip",
+        specs: ["Chip: Apple M2", "Ekran: 11 dyuym Liquid Retina", "Ulanish: Wi-Fi 6E, USB-C", "Kafolat: 1 yil Apple kafolati"],
+        img: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=600&q=80"
+      };
+    }
+    if (n.includes("iphone 16")) {
+      return {
+        cat: "phone", badge: { text: "Yangi", type: "new" },
+        desc: "256GB, Titanium, A18 Pro chip",
+        specs: ["Chip: Apple A18 Pro", "Ekran: 6.3 dyuym Super Retina XDR 120Hz", "Kamera: 48MP Fusion + 5x Telephoto", "Kafolat: 1 yil Apple kafolati"],
+        img: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=600&q=80"
+      };
+    }
+    if (n.includes("iphone")) {
+      return {
+        cat: "phone", badge: { text: "-7% Chegirma", type: "sale" },
+        desc: "Dynamic Island, 48MP kamera, USB-C",
+        specs: ["Chip: Apple Bionic", "Ekran: Super Retina XDR OLED", "Kamera: 48MP asosiy + 2x Telephoto", "Kafolat: 1 yil"],
+        img: "https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=600&q=80"
+      };
+    }
+    if (n.includes("galaxy") || n.includes("s24")) {
+      return {
+        cat: "phone", badge: { text: "-9% Chegirma", type: "sale" },
+        desc: "512GB, S-Pen, 200MP kamera, Galaxy AI",
+        specs: ["Protsessor: Snapdragon 8 Gen 3", "Ekran: 6.8 dyuym Dynamic AMOLED 2X", "Kamera: 200MP + S-Pen stilus", "Kafolat: 1 yil rasmiy"],
+        img: "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=600&q=80"
+      };
+    }
+    if (n.includes("xiaomi")) {
+      return {
+        cat: "phone", badge: { text: "HIT", type: "hit" },
+        desc: "Leica optikasi, 16GB/512GB, 90W zaryad",
+        specs: ["Protsessor: Snapdragon 8 Gen 3", "Kamera: 4x 50MP Leica Summilux", "Batareya: 5000 mAh, 90W HyperCharge", "Kafolat: 1 yil"],
+        img: "https://images.unsplash.com/photo-1616348436168-de43ad0db179?auto=format&fit=crop&w=600&q=80"
+      };
+    }
+    if (n.includes("pixel")) {
+      return {
+        cat: "phone", badge: { text: "Yangi", type: "new" },
+        desc: "Google Tensor G4, Gemini AI, 256GB",
+        specs: ["Chip: Google Tensor G4", "Ekran: 6.3 dyuym Super Actua LTPO", "Kamera: 50MP + 48MP + 48MP Pro", "Kafolat: 1 yil"],
+        img: "https://images.unsplash.com/photo-1635870723802-e88d76ae324e?auto=format&fit=crop&w=600&q=80"
+      };
+    }
+    if (n.includes("airpods")) {
+      return {
+        cat: "accessory", badge: { text: "HIT", type: "hit" },
+        desc: "H2 chip, Adaptive Audio, MagSafe USB-C",
+        specs: ["Chip: Apple H2", "Shovqinni bosish: 2x kuchaytirilgan ANC", "Himoya: IP54", "Kafolat: 1 yil"],
+        img: "https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?auto=format&fit=crop&w=600&q=80"
+      };
+    }
+    if (n.includes("sony") || n.includes("quloqchin")) {
+      return {
+        cat: "accessory", badge: { text: "HIT", type: "hit" },
+        desc: "Shovqinni bosuvchi simsiz quloqchin",
+        specs: ["Ulanish: Bluetooth 5.2", "Shovqinni bosish: Active Noise Cancelling", "Avtonomlik: 30 soatgacha", "Kafolat: 1 yil"],
+        img: "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?auto=format&fit=crop&w=600&q=80"
+      };
+    }
+    if (n.includes("logitech") || n.includes("sichqoncha")) {
+      return {
+        cat: "accessory", badge: { text: "-13%", type: "sale" },
+        desc: "Ergonomik simsiz sichqoncha, 8000 DPI",
+        specs: ["Sensor: 8000 DPI Darkfield", "Tugmalar: Silent Click (tovushsiz)", "Batareya: 70 kungacha", "Kafolat: 1 yil"],
+        img: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=600&q=80"
+      };
+    }
+    if (n.includes("watch") || n.includes("soat")) {
+      return {
+        cat: "accessory", badge: { text: "-7%", type: "sale" },
+        desc: "49mm Titanium, GPS + Cellular, 36 soat",
+        specs: ["Korpus: 49mm aerokosmik titan", "Suvdan himoya: 100m", "Batareya: 36 soatgacha", "Kafolat: 1 yil"],
+        img: "https://images.unsplash.com/photo-1434493789847-2f02dc6ca35d?auto=format&fit=crop&w=600&q=80"
+      };
+    }
+    if (n.includes("keychron") || n.includes("klaviatura")) {
+      return {
+        cat: "accessory", badge: { text: "Yangi", type: "new" },
+        desc: "RGB yoritish, Hot-Swappable, Mac/Win",
+        specs: ["Turi: Simsiz mexanik (75% format)", "Ulanish: Bluetooth 5.1 va USB-C", "Moslik: macOS va Windows", "Kafolat: 1 yil"],
+        img: "https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=600&q=80"
+      };
+    }
+    if (n.includes("monitor") || n.includes("odyssey")) {
+      return {
+        cat: "accessory", badge: { text: "-9% Chegirma", type: "sale" },
+        desc: "2K QHD, 240Hz, 1ms, QLED Curved",
+        specs: ["Diagonal: 27 dyuym (1000R)", "Yangilanish: 240Hz, 1ms", "Texnologiya: QLED, HDR600", "Kafolat: 1 yil"],
+        img: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=600&q=80"
+      };
+    }
+    if (n.includes("jbl") || n.includes("kalonka")) {
+      return {
+        cat: "accessory", badge: { text: "-10%", type: "sale" },
+        desc: "40W quvvat, IP67 suv o'tkazmas, 20 soat",
+        specs: ["Quvvat: 40W RMS", "Himoya: IP67 (suv va changdan)", "Avtonomlik: 20 soatgacha", "Kafolat: 1 yil"],
+        img: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=600&q=80"
+      };
+    }
+    return {
+      cat: "accessory", badge: { text: "Texnika", type: "new" },
+      desc: "Sifatli va ishonchli elektronika mahsuloti",
+      specs: ["Holati: Yangi, qadoqlangan", "Kafolat: 1 yil rasmiy kafolat"],
+      img: "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=600&q=80"
+    };
+  }
 
   var xabarVaqti = null;
   function xabar(matn, xato) {
@@ -129,13 +494,6 @@
     el.hidden = false;
     clearTimeout(xabarVaqti);
     xabarVaqti = setTimeout(function () { el.hidden = true; }, 3500);
-  }
-
-  function elem(tag, sinf, matn) {
-    var el = document.createElement(tag);
-    if (sinf) el.className = sinf;
-    if (matn !== undefined) el.textContent = matn;
-    return el;
   }
 
   async function api(yol, opts) {
@@ -159,12 +517,12 @@
     return data;
   }
 
-  // ---------- mahsulotlar ----------
+  // ---------- Mahsulotlar ----------
   async function mahsulotlarniYukla() {
     try {
       mahsulotlar = await api("/mahsulotlar?limit=100");
     } catch (e) { xabar(e.message, true); mahsulotlar = []; }
-    // omborda bo'lmagan yoki kamaygan mahsulotlar uchun savatni moslaymiz
+
     savat.forEach(function (miqdor, id) {
       var m = mahsulotlar.find(function (x) { return x.id === id; });
       if (!m || m.qoldiq <= 0) savat.delete(id);
@@ -175,27 +533,119 @@
   }
 
   function mahsulotlarniChiz() {
-    var quti = $("mahsulotlar");
-    quti.replaceChildren();
-    if (mahsulotlar.length === 0) quti.appendChild(elem("div", "bosh", "Hozircha mahsulot yo'q"));
-    mahsulotlar.forEach(function (m) {
-      var karta = elem("div", "mahsulot");
-      karta.setAttribute("data-id", String(m.id));
-      karta.appendChild(elem("h3", "", m.nomi));
-      karta.appendChild(elem("div", "narx", pul(m.narx)));
-      karta.appendChild(elem("div", "qoldiq" + (m.qoldiq <= 5 ? " kam" : ""),
-        m.qoldiq > 0 ? "Omborda: " + m.qoldiq + " ta" : "Tugagan"));
-      var tugma = elem("button", "", "Savatga");
-      tugma.disabled = m.qoldiq <= 0;
-      tugma.addEventListener("click", function () { savatgaQosh(m); });
-      karta.appendChild(tugma);
-      if (men && men.rol === "admin") {
-        var ochir = elem("button", "xavfli", "O'chirish");
-        ochir.addEventListener("click", function () { mahsulotniOchir(m); });
-        karta.appendChild(ochir);
+    var quti = $("products-grid");
+    quti.innerHTML = "";
+    var qidiruv = $("search-input").value.toLowerCase().trim();
+    var saralash = $("sort-select").value;
+
+    var royxat = mahsulotlar.filter(function (m) {
+      var meta = getVisualMeta(m.nomi);
+      var mosCat = joriyKategoriya === "all" || meta.cat === joriyKategoriya;
+      var mosQidiruv = m.nomi.toLowerCase().includes(qidiruv) || meta.desc.toLowerCase().includes(qidiruv);
+      return mosCat && mosQidiruv;
+    });
+
+    if (saralash === "asc") royxat.sort(function (a, b) { return a.narx - b.narx; });
+    if (saralash === "desc") royxat.sort(function (a, b) { return b.narx - a.narx; });
+
+    $("total-products-label").textContent = "Topildi: " + royxat.length + " ta mahsulot";
+
+    if (royxat.length === 0) {
+      quti.innerHTML = '<p style="color:#94a3b8; grid-column:1/-1; text-align:center; padding:2rem;">Mahsulot topilmadi.</p>';
+      return;
+    }
+
+    royxat.forEach(function (m) {
+      var meta = getVisualMeta(m.nomi);
+      var savatSoni = savat.get(m.id) || 0;
+
+      var badgeHTML = m.qoldiq <= 0
+        ? '<span class="badge out">Tugagan</span>'
+        : '<span class="badge ' + meta.badge.type + '">' + meta.badge.text + '</span>';
+
+      var stockClass = m.qoldiq <= 0 ? "empty" : (m.qoldiq <= 5 ? "low" : "");
+      var stockText = m.qoldiq > 0 ? "Omborda: " + m.qoldiq + " ta" : "Omborda qolmagan";
+
+      var karta = document.createElement("div");
+      karta.className = "card";
+      karta.innerHTML = `
+        ${badgeHTML}
+        <div class="card-img-wrapper">
+          <img src="${meta.img}" alt="${m.nomi}" class="card-img">
+        </div>
+        <div class="card-body">
+          <h3 class="card-title">${m.nomi}</h3>
+          <div class="card-desc">${meta.desc}</div>
+          <div class="stock-info ${stockClass}">● ${stockText}</div>
+          <div class="card-footer">
+            <span class="price">${pul(m.narx)}</span>
+            <div class="action-area"></div>
+          </div>
+        </div>
+      `;
+
+      // Batafsil oynani ochish
+      karta.querySelector(".card-img-wrapper").addEventListener("click", function () { batafsilOch(m); });
+      karta.querySelector(".card-title").addEventListener("click", function () { batafsilOch(m); });
+
+      var actionArea = karta.querySelector(".action-area");
+      if (savatSoni > 0) {
+        var box = document.createElement("div");
+        box.className = "card-qty-box";
+        var minus = document.createElement("button");
+        minus.className = "qty-btn"; minus.textContent = "-";
+        minus.addEventListener("click", function () {
+          if (savatSoni <= 1) savat.delete(m.id); else savat.set(m.id, savatSoni - 1);
+          mahsulotlarniChiz(); savatniChiz();
+        });
+        var son = document.createElement("span");
+        son.style.fontWeight = "bold"; son.style.color = "#38bdf8"; son.textContent = savatSoni;
+        var plus = document.createElement("button");
+        plus.className = "qty-btn"; plus.textContent = "+";
+        plus.addEventListener("click", function () { savatgaQosh(m); });
+        box.append(minus, son, plus);
+        actionArea.appendChild(box);
+      } else {
+        var btn = document.createElement("button");
+        btn.className = "btn btn-success";
+        btn.textContent = "+ Savatga";
+        btn.disabled = m.qoldiq <= 0;
+        btn.addEventListener("click", function () { savatgaQosh(m); });
+        actionArea.appendChild(btn);
       }
+
+      if (men && men.rol === "admin") {
+        var delBtn = document.createElement("button");
+        delBtn.className = "btn btn-danger";
+        delBtn.style.marginTop = "0.6rem";
+        delBtn.style.width = "100%";
+        delBtn.textContent = "🗑 Mahsulotni o'chirish";
+        delBtn.addEventListener("click", function () { mahsulotniOchir(m); });
+        karta.querySelector(".card-body").appendChild(delBtn);
+      }
+
       quti.appendChild(karta);
     });
+  }
+
+  function batafsilOch(m) {
+    var meta = getVisualMeta(m.nomi);
+    $("detail-title").textContent = m.nomi;
+    var specsHTML = meta.specs.map(function (s) { return "<li>✔ " + s + "</li>"; }).join("");
+    $("detail-body").innerHTML = `
+      <img src="${meta.img}" alt="${m.nomi}" class="detail-img">
+      <p style="color:#94a3b8;">${meta.desc}</p>
+      <ul class="specs-list">${specsHTML}</ul>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem;">
+        <span class="price" style="font-size:1.25rem;">${pul(m.narx)}</span>
+        <button id="detail-add-btn" class="btn btn-success" ${m.qoldiq <= 0 ? "disabled" : ""}>+ Savatga qo'shish</button>
+      </div>
+    `;
+    $("detail-add-btn").addEventListener("click", function () {
+      savatgaQosh(m);
+      $("detail-modal").hidden = true;
+    });
+    $("detail-modal").hidden = false;
   }
 
   async function mahsulotniOchir(m) {
@@ -213,45 +663,62 @@
     var qoldiq = parseInt($("yangi-qoldiq").value || "0", 10);
     try {
       await api("/mahsulotlar", { method: "POST", body: { nomi: nomi, narx: narx, qoldiq: qoldiq } });
-      xabar("Mahsulot qo'shildi");
+      xabar("Yangi mahsulot bazaga qo'shildi");
       $("yangi-nomi").value = ""; $("yangi-narx").value = ""; $("yangi-qoldiq").value = "";
       await mahsulotlarniYukla();
     } catch (e) { xabar(e.message, true); }
   }
 
-  // ---------- savat ----------
+  // ---------- Savat ----------
   function savatgaQosh(m) {
     var hozir = savat.get(m.id) || 0;
     if (hozir + 1 > m.qoldiq) { xabar("Omborda yetarli mahsulot yo'q", true); return; }
     savat.set(m.id, hozir + 1);
+    mahsulotlarniChiz();
     savatniChiz();
   }
 
   function savatniChiz() {
     var quti = $("savat");
-    quti.replaceChildren();
+    quti.innerHTML = "";
     var jami = 0;
-    if (savat.size === 0) quti.appendChild(elem("div", "bosh", "Savat bo'sh"));
+    var umumiySoni = 0;
+
     savat.forEach(function (miqdor, id) {
       var m = mahsulotlar.find(function (x) { return x.id === id; });
       if (!m) return;
       jami += m.narx * miqdor;
-      var qator = elem("div", "qator");
-      qator.appendChild(elem("span", "", m.nomi + " (" + pul(m.narx) + ")"));
-      var boshqaruv = elem("span", "miqdor");
-      var kam = elem("button", "ikkinchi", "−");
-      kam.addEventListener("click", function () {
+      umumiySoni += miqdor;
+
+      var qator = document.createElement("div");
+      qator.className = "cart-item";
+      qator.innerHTML = `
+        <div>
+          <strong>${m.nomi}</strong><br>
+          <small style="color:#94a3b8;">${pul(m.narx)} × ${miqdor}</small>
+        </div>
+        <div class="card-qty-box">
+          <button class="qty-btn kam">-</button>
+          <span style="color:#38bdf8; font-weight:bold;">${miqdor}</span>
+          <button class="qty-btn kop">+</button>
+        </div>
+      `;
+      qator.querySelector(".kam").addEventListener("click", function () {
         if (miqdor <= 1) savat.delete(id); else savat.set(id, miqdor - 1);
-        savatniChiz();
+        mahsulotlarniChiz(); savatniChiz();
       });
-      var kop = elem("button", "ikkinchi", "+");
-      kop.addEventListener("click", function () { savatgaQosh(m); });
-      boshqaruv.append(kam, elem("span", "", " " + miqdor + " "), kop);
-      qator.appendChild(boshqaruv);
+      qator.querySelector(".kop").addEventListener("click", function () { savatgaQosh(m); });
       quti.appendChild(qator);
     });
+
+    if (savat.size === 0) {
+      quti.innerHTML = '<p style="color:#94a3b8; text-align:center; padding:1rem;">Savatingiz hozircha bo\'sh</p>';
+    }
+
+    $("cart-count").textContent = umumiySoni;
     $("savat-jami").textContent = pul(jami);
-    $("buyurtma-tugma").disabled = savat.size === 0;
+    $("login-hint").hidden = men !== null || savat.size === 0;
+    $("buyurtma-tugma").disabled = savat.size === 0 || men === null;
   }
 
   async function buyurtmaBer() {
@@ -261,43 +728,54 @@
     try {
       var b = await api("/buyurtmalar", { method: "POST", body: { qatorlar: qatorlar } });
       savat.clear();
-      xabar("Buyurtma #" + b.id + " qabul qilindi");
+      $("cart-modal").hidden = true;
+      xabar("Buyurtma #" + b.id + " muvaffaqiyatli yaratildi!");
       await mahsulotlarniYukla();
       await buyurtmalarniYukla();
     } catch (e) { xabar(e.message, true); }
   }
 
-  // ---------- buyurtmalar ----------
+  // ---------- Buyurtmalar ----------
   async function buyurtmalarniYukla() {
-    var bolim = $("buyurtmalar-bolim");
     var quti = $("buyurtmalar");
-    quti.replaceChildren();
-    if (!men) { bolim.hidden = true; return; }
-    bolim.hidden = false;
+    quti.innerHTML = "";
+    if (!men) return;
     var royxat = [];
     try { royxat = await api("/buyurtmalar?limit=100"); } catch (e) { xabar(e.message, true); }
-    if (royxat.length === 0) quti.appendChild(elem("div", "bosh", "Hozircha buyurtma yo'q"));
+
+    if (royxat.length === 0) {
+      quti.innerHTML = '<p style="color:#94a3b8; text-align:center; padding:1rem;">Sizda hali buyurtmalar yo\'q</p>';
+      return;
+    }
+
     royxat.slice().reverse().forEach(function (b) {
-      var karta = elem("div", "buyurtma");
-      var tepa = elem("div", "tepa");
-      tepa.appendChild(elem("span", "", "Buyurtma #" + b.id));
-      tepa.appendChild(elem("span", "holat " + b.holati, HOLATLAR[b.holati] || b.holati));
-      karta.appendChild(tepa);
-      b.qatorlar.forEach(function (q) {
+      var karta = document.createElement("div");
+      karta.className = "order-card";
+      var qatorlarHTML = b.qatorlar.map(function (q) {
         var m = mahsulotlar.find(function (x) { return x.id === q.mahsulot_id; });
-        karta.appendChild(elem("div", "qator",
-          (m ? m.nomi : "Mahsulot #" + q.mahsulot_id) + " × " + q.miqdor + " = " + pul(q.summa)));
-      });
-      karta.appendChild(elem("div", "jami", ""));
-      karta.lastChild.append(elem("span", "", "Jami:"), elem("span", "", pul(b.jami_summa)));
+        return '<div class="order-line">• ' + (m ? m.nomi : "Mahsulot #" + q.mahsulot_id) + ' × ' + q.miqdor + ' = ' + pul(q.summa) + '</div>';
+      }).join("");
+
+      karta.innerHTML = `
+        <div class="order-top">
+          <strong>Buyurtma #${b.id}</strong>
+          <span class="status-pill ${b.holati}">${HOLATLAR[b.holati] || b.holati}</span>
+        </div>
+        ${qatorlarHTML}
+        <div style="margin-top:0.5rem; font-weight:bold; color:#38bdf8;">Jami: ${pul(b.jami_summa)}</div>
+        <div class="order-actions"></div>
+      `;
+
       if (b.holati === "yangi") {
-        var tugmalar = elem("div", "tugmalar");
-        var tolash = elem("button", "", "To'lash");
+        var actions = karta.querySelector(".order-actions");
+        var tolash = document.createElement("button");
+        tolash.className = "btn btn-success"; tolash.textContent = "💳 To'lash";
         tolash.addEventListener("click", function () { buyurtmaAmali(b.id, "tolash", "To'landi"); });
-        var bekor = elem("button", "xavfli", "Bekor qilish");
+
+        var bekor = document.createElement("button");
+        bekor.className = "btn btn-danger"; bekor.textContent = "✕ Bekor qilish";
         bekor.addEventListener("click", function () { buyurtmaAmali(b.id, "bekor-qilish", "Bekor qilindi"); });
-        tugmalar.append(tolash, bekor);
-        karta.appendChild(tugmalar);
+        actions.append(tolash, bekor);
       }
       quti.appendChild(karta);
     });
@@ -312,22 +790,23 @@
     } catch (e) { xabar(e.message, true); }
   }
 
-  // ---------- kirish ----------
+  // ---------- Autentifikatsiya ----------
   async function meniYukla() {
     men = null;
     if (token) {
       try { men = await api("/auth/men"); }
       catch (e) {
         token = null;
-        try { localStorage.removeItem("token"); } catch (x) { /* e'tibor bermaymiz */ }
+        try { localStorage.removeItem("token"); } catch (x) {}
       }
     }
     var kirgan = men !== null;
     $("auth-forma").hidden = kirgan;
     $("auth-foydalanuvchi").hidden = !kirgan;
     $("admin-bolim").hidden = !(kirgan && men.rol === "admin");
-    $("salom").textContent = kirgan ? "Salom, " + men.login + " (" + men.rol + ")" : "";
+    $("salom").textContent = kirgan ? "👤 " + men.login + " (" + men.rol + ")" : "";
     mahsulotlarniChiz();
+    savatniChiz();
     await buyurtmalarniYukla();
   }
 
@@ -337,10 +816,10 @@
     try {
       var t = await api("/auth/kirish", { method: "POST", body: { login: login, parol: parol } });
       token = t.access_token;
-      try { localStorage.setItem("token", token); } catch (e) { /* e'tibor bermaymiz */ }
+      try { localStorage.setItem("token", token); } catch (e) {}
       $("parol").value = "";
       await meniYukla();
-      xabar("Xush kelibsiz, " + men.login);
+      xabar("Xush kelibsiz, " + men.login + "!");
     } catch (e) { xabar(e.message, true); }
   }
 
@@ -355,16 +834,34 @@
 
   async function chiqish() {
     token = null;
-    try { localStorage.removeItem("token"); } catch (e) { /* e'tibor bermaymiz */ }
+    try { localStorage.removeItem("token"); } catch (e) {}
     await meniYukla();
     xabar("Tizimdan chiqdingiz");
   }
 
+  // Hodisalar
   $("kirish-tugma").addEventListener("click", kirish);
   $("royxat-tugma").addEventListener("click", royxatdanOt);
   $("chiqish-tugma").addEventListener("click", chiqish);
   $("buyurtma-tugma").addEventListener("click", buyurtmaBer);
   $("qosh-tugma").addEventListener("click", mahsulotQosh);
+  $("search-input").addEventListener("input", mahsulotlarniChiz);
+  $("sort-select").addEventListener("change", mahsulotlarniChiz);
+
+  document.querySelectorAll(".filter-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".filter-btn").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      joriyKategoriya = btn.getAttribute("data-cat");
+      mahsulotlarniChiz();
+    });
+  });
+
+  $("cart-open-btn").addEventListener("click", function () { savatniChiz(); $("cart-modal").hidden = false; });
+  $("cart-close").addEventListener("click", function () { $("cart-modal").hidden = true; });
+  $("orders-open-btn").addEventListener("click", function () { buyurtmalarniYukla(); $("orders-modal").hidden = false; });
+  $("orders-close").addEventListener("click", function () { $("orders-modal").hidden = true; });
+  $("detail-close").addEventListener("click", function () { $("detail-modal").hidden = true; });
   $("parol").addEventListener("keydown", function (e) { if (e.key === "Enter") kirish(); });
 
   mahsulotlarniYukla().then(meniYukla);
